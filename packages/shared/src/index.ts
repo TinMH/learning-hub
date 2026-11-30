@@ -140,3 +140,4 @@ export * from './club-digest';
 export * from './weekly-goal';
 export * from './cohort';
 export * from './qa';
+export * from './peer-review';

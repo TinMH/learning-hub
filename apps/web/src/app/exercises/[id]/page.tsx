@@ -7,6 +7,7 @@ import { ExerciseHeader } from '@/components/exercise/ExerciseHeader';
 import { HintsPanel } from '@/components/exercise/HintsPanel';
 import { bannerReview } from '@/components/exercise/exercise-status';
 import { TrackSidebar } from '@/components/learn/TrackSidebar';
+import { PeerReviewPanel } from '@/components/peer-review/PeerReviewPanel';
 import { Markdown } from '@/components/markdown/Markdown';
 import { QaSection } from '@/components/qa/QaSection';
 import { apiOrNotFound } from '@/lib/api';
@@ -73,7 +74,8 @@ export default async function ExercisePage({ params }: Params) {
     </section>
   );
   const hints = <HintsPanel exercise={exercise} />;
-  const history = <AttemptHistory submissions={submissions} />;
+  const isProject = exercise.type === 'project';
+  const history = <AttemptHistory submissions={submissions} isProject={isProject} />;
 
   return (
     // Wide page (see `.page-wide` in globals.css). The track outline gets its own column
@@ -106,6 +108,7 @@ export default async function ExercisePage({ params }: Params) {
           <div className="motion-fade-up space-y-6" style={{ '--i': 2 } as CSSProperties}>
             {actions}
             {history}
+            {isProject && <PeerReviewPanel exerciseId={exercise.id} />}
           </div>
           <QaSection target={{ kind: 'exercise', id: exercise.id }} />
         </div>

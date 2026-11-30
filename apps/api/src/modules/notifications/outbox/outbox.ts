@@ -24,6 +24,8 @@ export const OutboxTypes = {
   StudyReminder: 'inbox.study_reminder',
   /** payload: QaReplyPayload → one bell row for the asker (#139) */
   QaReply: 'inbox.qa_reply',
+  /** payload: PeerReviewPayload → one bell row for the submission's author (#142) */
+  PeerReview: 'inbox.peer_review',
   /** payload: EmailDigestPayload → one email */
   EmailDigest: 'email.digest',
   /** payload: WeeklyPost (weekly-post.ts) → one embed on the club channel (learning-hub#76) */
@@ -100,6 +102,13 @@ export interface QaReplyPayload {
   answererLogin: string;
   targetTitle: string;
   link: string;
+}
+
+/** Someone gave advice on a member's submission (#142). Ids only: the bell stays anonymous. */
+export interface PeerReviewPayload {
+  submissionId: string;
+  exerciseId: string;
+  memberId: string;
 }
 
 export interface TrackPublishedPayload {

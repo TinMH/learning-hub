@@ -17,12 +17,14 @@ import {
 } from '../../mentorship/mentorship.events';
 import { QaEvents, type QaAnswerPostedEvent } from '../../qa/qa.events';
 import { SubmissionEvents, type SubmissionEvent } from '../../submissions/submissions.events';
+import { PeerReviewEvents, type PeerReviewEvent } from '../../peer-reviews/peer-reviews.events';
 import {
   OutboxTypes,
   type ContentReportClosedPayload,
   type MentorAssignmentPayload,
   type OutboxType,
   type QaReplyPayload,
+  type PeerReviewPayload,
   type ReviewCompletedPayload,
   type ReviewRequestedPayload,
   type ReviewThreadPayload,
@@ -130,6 +132,17 @@ export class InboxListener {
       link: e.link,
     };
     return this.enqueue(OutboxTypes.QaReply, payload);
+  }
+
+  /** The author hears that someone advised them, never who (#142). */
+  @OnEvent(PeerReviewEvents.Given)
+  onPeerReviewGiven(e: PeerReviewEvent) {
+    const payload: PeerReviewPayload = {
+      submissionId: e.submissionId,
+      exerciseId: e.exerciseId,
+      memberId: e.memberId,
+    };
+    return this.enqueue(OutboxTypes.PeerReview, payload);
   }
 
   /** Only whole new tracks reach everyone's bell; lesson edits stay on Discord. */

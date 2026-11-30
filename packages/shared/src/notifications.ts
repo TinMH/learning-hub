@@ -18,6 +18,8 @@ export const NOTIFICATION_TYPES = [
   'study_reminder',
   /** someone answered the member's question under a lesson or exercise (learning-hub#139) */
   'qa_reply',
+  /** a member who completed the project gave advice on the member's submission (learning-hub#142) */
+  'peer_review',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
