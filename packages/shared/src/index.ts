@@ -141,3 +141,4 @@ export * from './weekly-goal';
 export * from './cohort';
 export * from './qa';
 export * from './peer-review';
+export * from './spaced-review';

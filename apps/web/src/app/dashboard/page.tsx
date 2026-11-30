@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import type { Achievements, Me, TrackProgress, WeeklyGoal } from '@hub/shared';
+import type { Achievements, Me, SpacedReviewSummary, TrackProgress, WeeklyGoal } from '@hub/shared';
 import { AchievementsCard } from '@/components/achievements/AchievementsCard';
 import { WeeklyGoalCard } from '@/components/weekly-goal/WeeklyGoalCard';
 import { CohortChipLink } from '@/components/cohort/CohortChipLink';
 import { MyTracks } from '@/components/dashboard/MyTracks';
+import { ReviewWidget } from '@/components/dashboard/ReviewWidget';
 import { StartCards, type StartCard } from '@/components/dashboard/StartCards';
 import { WelcomeHeader } from '@/components/dashboard/WelcomeHeader';
 import { encouragement, pickContinueTrack, setupReminders } from '@/components/dashboard/dashboard';
@@ -25,6 +26,7 @@ export default async function DashboardPage() {
     { data: achievements },
     { data: weeklyGoal },
     cohorts,
+    { data: review },
   ] = await Promise.all([
     api<{ data: Me }>('/auth/me'),
     api<{ data: TrackProgress[] }>('/me/enrollments'),
@@ -33,6 +35,8 @@ export default async function DashboardPage() {
     // same switch; the weekly goal leads, the daily streak stays below (learning-hub#135)
     api<{ data: WeeklyGoal | null }>('/me/weekly-goal'),
     loadMyCohortChips(),
+    // "Ôn tập 5 phút" (learning-hub#141); enabled false when turned off in /settings
+    api<{ data: SpacedReviewSummary }>('/me/spaced-review/summary'),
   ]);
 
   return (
@@ -51,6 +55,7 @@ export default async function DashboardPage() {
         <StartCards cards={startCards(enrollments)} />
         <div className="space-y-8">
           {weeklyGoal && <WeeklyGoalCard goal={weeklyGoal} />}
+          {review.enabled && <ReviewWidget summary={review} />}
           {achievements && <AchievementsCard achievements={achievements} />}
           <MyTracks enrollments={enrollments} />
         </div>
