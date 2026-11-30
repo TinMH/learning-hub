@@ -25,10 +25,14 @@ import { MembersController } from './members.controller';
 import { MyEnrollmentsController } from './my-enrollments.controller';
 import { ProfileService } from './profile.service';
 import { ProgressService } from './progress.service';
+import { WeeklyGoalRepository } from './weekly-goal.repository';
+import { WeeklyGoalService } from './weekly-goal.service';
+import { WeeklyGoalsController } from './weekly-goals.controller';
 
 /**
  * E4: enrollments, lesson pages, lesson progress, track progress, "continue" item.
- * F12: badges and the learning streak (achievement.service.ts).
+ * F12: badges and the learning streak (achievement.service.ts), the weekly goal with
+ * "nghỉ phép" weeks (weekly-goal.service.ts, learning-hub#135).
  * Đợt học (learning-hub#134, cohorts/): cohorts with weekly milestones, kept here because
  * `enrollments.cohort` holds the cohort code and joining is enrolling.
  * Also the member profile (/members/:login), which adds user facts from users.
@@ -44,6 +48,7 @@ import { ProgressService } from './progress.service';
     LessonsController,
     MembersController,
     AchievementsController,
+    WeeklyGoalsController,
     AdminCohortsController,
     TrackCohortController,
     MyCohortsController,
@@ -60,6 +65,8 @@ import { ProgressService } from './progress.service';
     AchievementService,
     AchievementListener,
     CompletedTracksReader,
+    WeeklyGoalRepository,
+    WeeklyGoalService,
     CohortRepository,
     CohortsService,
   ],
