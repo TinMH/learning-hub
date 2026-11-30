@@ -16,6 +16,8 @@ export const NOTIFICATION_TYPES = [
   'mentor_assignment',
   /** a member with an unfinished track learned nothing for 5 days (learning-hub#136) */
   'study_reminder',
+  /** someone answered the member's question under a lesson or exercise (learning-hub#139) */
+  'qa_reply',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

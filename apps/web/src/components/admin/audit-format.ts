@@ -43,6 +43,8 @@ const ACTION_LABEL: Record<string, string> = {
   'cohort.create': 'Tạo đợt học',
   'cohort.update': 'Sửa đợt học',
   'cohort.delete': 'Xoá đợt học',
+  'qa.hide': 'Ẩn bài hỏi đáp',
+  'qa.unhide': 'Hiện lại bài hỏi đáp',
 };
 
 /** Mentor review outcomes (E7, written by AuditListener.onReviewCompleted). */
@@ -129,6 +131,9 @@ export function describeAudit(row: Pick<AuditLogRow, 'action' | 'metadata'>): st
     case 'cohort.update':
     case 'cohort.delete':
       return `${str(m.trackSlug) || '—'} · ${str(m.code) || '—'}: ${str(m.startsOn)} → ${str(m.endsOn)}, ${num(m.milestones)} mốc`;
+    case 'qa.hide':
+    case 'qa.unhide':
+      return `${str(m.trackSlug) || '—'}: ${str(m.entity) === 'answer' ? 'câu trả lời' : 'câu hỏi'}`;
     default:
       return Object.keys(m).length ? JSON.stringify(m) : '';
   }

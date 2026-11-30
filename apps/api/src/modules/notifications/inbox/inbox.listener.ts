@@ -15,12 +15,14 @@ import {
   MentorshipEvents,
   type MenteeMentorChangedEvent,
 } from '../../mentorship/mentorship.events';
+import { QaEvents, type QaAnswerPostedEvent } from '../../qa/qa.events';
 import { SubmissionEvents, type SubmissionEvent } from '../../submissions/submissions.events';
 import {
   OutboxTypes,
   type ContentReportClosedPayload,
   type MentorAssignmentPayload,
   type OutboxType,
+  type QaReplyPayload,
   type ReviewCompletedPayload,
   type ReviewRequestedPayload,
   type ReviewThreadPayload,
@@ -115,6 +117,19 @@ export class InboxListener {
       mentor: e.mentor,
     };
     return this.enqueue(OutboxTypes.StudyReminder, payload);
+  }
+
+  /** The asker hears about an answer from someone else (#139). */
+  @OnEvent(QaEvents.AnswerPosted)
+  onQaAnswerPosted(e: QaAnswerPostedEvent) {
+    if (!e.notifyAsker) return;
+    const payload: QaReplyPayload = {
+      askerId: e.askerId,
+      answererLogin: e.answererLogin,
+      targetTitle: e.targetTitle,
+      link: e.link,
+    };
+    return this.enqueue(OutboxTypes.QaReply, payload);
   }
 
   /** Only whole new tracks reach everyone's bell; lesson edits stay on Discord. */

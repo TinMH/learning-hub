@@ -22,6 +22,8 @@ export const OutboxTypes = {
   MentorAssignment: 'inbox.mentor_assignment',
   /** payload: StudyReminderPayload → one bell row for the member (#136) */
   StudyReminder: 'inbox.study_reminder',
+  /** payload: QaReplyPayload → one bell row for the asker (#139) */
+  QaReply: 'inbox.qa_reply',
   /** payload: EmailDigestPayload → one email */
   EmailDigest: 'email.digest',
   /** payload: WeeklyPost (weekly-post.ts) → one embed on the club channel (learning-hub#76) */
@@ -90,6 +92,14 @@ export interface StudyReminderPayload {
   next: { kind: 'lesson' | 'exercise'; id: string; title: string };
   leftInChapter: number;
   mentor: { login: string; name: string } | null;
+}
+
+/** Someone else answered a member's question under a lesson or exercise (#139). */
+export interface QaReplyPayload {
+  askerId: string;
+  answererLogin: string;
+  targetTitle: string;
+  link: string;
 }
 
 export interface TrackPublishedPayload {
