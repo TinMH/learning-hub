@@ -200,3 +200,15 @@ describe('Q&A moderation audit lines (learning-hub#139)', () => {
     ).toBe('git: câu hỏi');
   });
 });
+
+describe('showcase audit lines (learning-hub#140)', () => {
+  it('names the owner of the entry an admin took down, and the track', () => {
+    expect(actionLabel('showcase.remove')).toBe('Gỡ dự án khỏi trang trưng bày');
+    expect(
+      describeAudit({
+        action: 'showcase.remove',
+        metadata: { ownerId: 'x', ownerLogin: 'alice', track: 'git-basics' },
+      }),
+    ).toBe('@alice · git-basics');
+  });
+});
