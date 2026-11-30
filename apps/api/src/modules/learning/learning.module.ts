@@ -25,6 +25,9 @@ import { MembersController } from './members.controller';
 import { MyEnrollmentsController } from './my-enrollments.controller';
 import { ProfileService } from './profile.service';
 import { ProgressService } from './progress.service';
+import { StudyReminderJob } from './study-reminders/study-reminder.job';
+import { StudyReminderRepository } from './study-reminders/study-reminder.repository';
+import { StudyRemindersService } from './study-reminders/study-reminders.service';
 import { WeeklyGoalRepository } from './weekly-goal.repository';
 import { WeeklyGoalService } from './weekly-goal.service';
 import { WeeklyGoalsController } from './weekly-goals.controller';
@@ -35,6 +38,7 @@ import { WeeklyGoalsController } from './weekly-goals.controller';
  * "nghỉ phép" weeks (weekly-goal.service.ts, learning-hub#135).
  * Đợt học (learning-hub#134, cohorts/): cohorts with weekly milestones, kept here because
  * `enrollments.cohort` holds the cohort code and joining is enrolling.
+ * learning-hub#136: daily study reminders (study-reminders/), started from main.ts.
  * Also the member profile (/members/:login), which adds user facts from users.
  * Depends on catalog (content), submissions (exercise states) and users. Used by reviews,
  * for the lesson-progress dates behind "inactive mentees" (LessonProgressRepository), and
@@ -69,6 +73,9 @@ import { WeeklyGoalsController } from './weekly-goals.controller';
     WeeklyGoalService,
     CohortRepository,
     CohortsService,
+    StudyReminderRepository,
+    StudyRemindersService,
+    StudyReminderJob,
   ],
   exports: [LessonProgressRepository, CompletedTracksReader],
 })
