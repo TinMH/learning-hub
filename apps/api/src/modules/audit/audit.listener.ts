@@ -31,7 +31,12 @@ import {
   type PeerReviewReportedEvent,
 } from '../peer-reviews/peer-reviews.events';
 import { ReportEvents, type ReportExportedEvent } from '../reports/reports.events';
-import { QaEvents, type QaModeratedEvent } from '../qa/qa.events';
+import {
+  QaEvents,
+  type QaModeratedEvent,
+  type QaReportedEvent,
+  type QaReportsResolvedEvent,
+} from '../qa/qa.events';
 import {
   ReviewEvents,
   type ReviewCompletedEvent,
@@ -249,6 +254,18 @@ export class AuditListener {
     });
   }
 
+  /** Who reported which post; the reason stays in qa_reports (member text). */
+  @OnEvent(QaEvents.Reported)
+  onQaReported(e: QaReportedEvent) {
+    return this.write('qa.report', `qa_${e.post}`, e.postId, e.actorId, {
+      entity: e.post,
+      reportId: e.reportId,
+      questionId: e.questionId,
+      trackSlug: e.trackSlug,
+      withReason: e.withReason,
+    });
+  }
+
   /**
    * The author reported a peer review (learning-hub#142). Ids only: the advice and the
    * reason stay in peer_reviews. Only admins read the audit log, so naming the adviser
@@ -260,6 +277,17 @@ export class AuditListener {
       submissionId: e.submissionId,
       reviewerId: e.reviewerId,
       withReason: e.withReason,
+    });
+  }
+
+  @OnEvent(QaEvents.ReportsResolved)
+  onQaReportsResolved(e: QaReportsResolvedEvent) {
+    return this.write('qa.report_resolve', `qa_${e.post}`, e.postId, e.actorId, {
+      entity: e.post,
+      questionId: e.questionId,
+      trackSlug: e.trackSlug,
+      outcome: e.outcome,
+      reports: e.reports,
     });
   }
 
