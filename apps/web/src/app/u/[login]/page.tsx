@@ -7,6 +7,7 @@ import { EnrollmentCard } from '@/components/learn/EnrollmentCard';
 import { BadgeGrid } from '@/components/achievements/BadgeGrid';
 import { badgeCards } from '@/components/achievements/achievements';
 import { ActivityGrid } from '@/components/profile/ActivityGrid';
+import { HelpfulPeerReviews } from '@/components/profile/HelpfulPeerReviews';
 import { ThanksList } from '@/components/profile/ThanksList';
 import { ShowcaseCard } from '@/components/showcase/ShowcaseCard';
 import { memberShowcaseHref } from '@/components/showcase/showcase';
@@ -208,6 +209,7 @@ export default async function ProfilePage({ params }: Params) {
       )}
 
       {thanks.length > 0 && <ThanksList thanks={thanks} />}
+      <HelpfulPeerReviews login={profile.githubLogin} />
 
       <section aria-labelledby="tracks-heading">
         <h2 id="tracks-heading" className="text-lg font-semibold">
