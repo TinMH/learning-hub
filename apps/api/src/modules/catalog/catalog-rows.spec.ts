@@ -23,6 +23,7 @@ const node: TrackNode = {
   maintainers: ['mentor-a'],
   license: 'CC-BY-4.0',
   starterRepo: null,
+  prerequisites: [],
   setupMd: null,
   resourcesMd: null,
   glossary: null,

@@ -78,6 +78,19 @@ describe('RegistryContentSource', () => {
     ]);
   });
 
+  it('lists and reads roadmap.yaml from the registry itself when it has one (#187)', async () => {
+    const repos = twoTracks();
+    repos[REGISTRY][REG_SHA]['roadmap.yaml'] = 'lanes: []';
+    const { source } = setup(repos);
+    expect((await source.listFiles(REG_SHA))[0]).toBe('roadmap.yaml');
+    await expect(source.readFile(REG_SHA, 'roadmap.yaml')).resolves.toBe('lanes: []');
+  });
+
+  it('does not list roadmap.yaml when the registry has none', async () => {
+    const { source } = setup(twoTracks());
+    expect(await source.listFiles(REG_SHA)).not.toContain('roadmap.yaml');
+  });
+
   it('reads each file from the repo of its track', async () => {
     const { source } = setup(twoTracks());
     await expect(source.readFile(REG_SHA, 'tracks/git-basics/track.yaml')).resolves.toBe(
@@ -113,7 +126,7 @@ describe('RegistryContentSource', () => {
     await source.listFiles(REG_SHA);
     await source.readFile(REG_SHA, 'tracks/git-basics/track.yaml');
     await source.trackSources(REG_SHA);
-    expect(calls).toEqual([`list ${SQL_REPO}@a`, `list ${GIT_REPO}@b`]);
+    expect(calls).toEqual([`list ${REGISTRY}@1`, `list ${SQL_REPO}@a`, `list ${GIT_REPO}@b`]);
   });
 
   it('rejects an invalid tracks.yaml with its issues', async () => {

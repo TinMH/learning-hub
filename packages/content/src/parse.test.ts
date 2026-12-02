@@ -82,8 +82,10 @@ describe('parseContent on content-example', () => {
   const result = parseContent(example);
   const [git, sql] = result.tree.tracks;
 
-  it('reads only tracks/ text files', () => {
-    expect([...example.keys()].every((p) => p.startsWith('tracks/'))).toBe(true);
+  it('reads only tracks/ text files and the root roadmap.yaml', () => {
+    expect([...example.keys()].every((p) => p.startsWith('tracks/') || p === 'roadmap.yaml')).toBe(
+      true,
+    );
     expect(example.has(`${GIT}/track.yaml`)).toBe(true);
   });
 
@@ -1201,5 +1203,38 @@ describe('os= fences', () => {
   it('does not look inside other code blocks', () => {
     const r = withBody('````markdown\n```bash os=dos\nx\n```\n````');
     expect(r.issues.filter((i) => i.path === FIRST_COMMIT)).toEqual([]);
+  });
+});
+
+describe('roadmap.yaml (§3.11)', () => {
+  it('reads the root roadmap.yaml of content-example into tree.roadmap', () => {
+    expect(example.has('roadmap.yaml')).toBe(true);
+    expect(examplePaths).toContain('roadmap.yaml');
+    const { tree, issues } = parseContent(exampleFiles());
+    expect(issues).toEqual([]);
+    expect(tree.roadmap!.nodes.map((n) => [n.id, n.lane, n.row])).toEqual([
+      ['git-github', 'foundations', 0],
+      ['github-actions', 'foundations', 1],
+      ['sql', 'data', 1],
+      ['sql-foundations', 'data', 2],
+    ]);
+  });
+
+  it('builds a map from the tracks alone when there is no roadmap.yaml', () => {
+    const { tree, issues } = parseWith((files) => files.delete('roadmap.yaml'));
+    expect(issues).toEqual([]);
+    expect(tree.roadmap!.lanes.map((l) => l.id)).toEqual(['other']);
+    expect(tree.roadmap!.nodes.map((n) => n.track).sort()).toEqual([
+      'git-github-basics',
+      'sql-sample',
+    ]);
+  });
+
+  it('reports a roadmap node that points to a track that is not there', () => {
+    const result = parseWith((files) =>
+      edit(files, 'roadmap.yaml', 'track: git-github-basics', 'track: git-basics'),
+    );
+    expectIssue(result, 'roadmap.yaml', 'track "git-basics" is not in the registry');
+    expect(result.tree.roadmap).toBeNull();
   });
 });

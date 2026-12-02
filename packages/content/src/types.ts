@@ -1,3 +1,5 @@
+import type { Roadmap } from './roadmap';
+
 export interface ContentIssue {
   /** File path relative to the content repo root */
   path: string;
@@ -123,6 +125,8 @@ export interface TrackNode {
   license: string;
   /** owner/repo of the track's starter template, when it has `code` exercises */
   starterRepo: string | null;
+  /** `prerequisites:` of track.yaml: slugs of tracks to learn first (a roadmap edge, §3.11) */
+  prerequisites: string[];
   /** `docs/setup.md`: install the tools, check your work locally (§3.1b). Null when absent. */
   setupMd: string | null;
   /** `docs/resources.md`: extra reading for the whole track (§3.1b). Null when absent. */
@@ -138,6 +142,11 @@ export interface TrackNode {
 
 export interface ContentTree {
   tracks: TrackNode[];
+  /**
+   * The learning map from `roadmap.yaml` and the tracks (§3.11, learning-hub#187). Always set
+   * by parseContent (null only when it has issues); left out by hand-built trees in tests.
+   */
+  roadmap?: Roadmap | null;
 }
 
 export interface ParseResult {

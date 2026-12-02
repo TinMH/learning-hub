@@ -5,3 +5,5 @@ It is used for local development (`CONTENT_SOURCE=local`) and as a parser test f
 The real content lives in the separate `learning-hub-content` repository.
 
 Validate: `pnpm --filter @hub/content build && node packages/content/dist/cli.js content-example`
+
+`roadmap.yaml` is the learning map ("Bản đồ học", `/roadmap`) across these tracks (§3.11).

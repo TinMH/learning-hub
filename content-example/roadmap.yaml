@@ -1,0 +1,27 @@
+# Bản đồ học (CONTENT-SPECIFICATION §3.11, learning-hub#187). In the real registry this file
+# sits next to tracks.yaml in learning-hub-content.
+lanes:
+  - id: foundations
+    title: 'Nền tảng'
+    summary: 'Học trước để làm bài và nộp bài trên Hub.'
+  - id: data
+    title: 'Dữ liệu'
+nodes:
+  - id: git-github
+    lane: foundations
+    track: git-github-basics
+  - id: github-actions
+    lane: foundations
+    title: 'GitHub Actions'
+    summary: 'Cho GitHub tự chạy kiểm tra trên mỗi pull request.'
+    planned: true
+  - id: sql
+    lane: data
+    track: sql-sample
+  - id: sql-foundations
+    lane: data
+    track: sql-sample
+    module: foundations
+edges:
+  - { from: git-github, to: github-actions, kind: next }
+  - { from: git-github, to: sql, kind: optional }

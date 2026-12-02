@@ -17,6 +17,7 @@ import {
 import { planChanges, type ChangePlan } from './domain/plan';
 import { publishedChanges } from './domain/published-changes';
 import { publishMode } from './domain/publish-mode';
+import { roadmapChanged } from './domain/roadmap-changed';
 import {
   CONTENT_SOURCE,
   loadDownloadAssets,
@@ -48,6 +49,10 @@ const view = (v: ContentVersion): VersionView => ({
   createdAt: v.createdAt,
   publishedAt: v.publishedAt,
 });
+
+/** The learning map of a tree as stored in content_versions.roadmap (§3.11, #187). */
+const roadmapJson = (tree: ContentTree) =>
+  (tree.roadmap ?? undefined) as unknown as Prisma.InputJsonValue | undefined;
 
 const counts = (tree: ContentTree) =>
   tree.tracks.reduce(
@@ -137,6 +142,10 @@ export class ContentService {
     const { tree, issues, plan, solutionsFrom } = await this.readAndPlan(sha);
     const status = issues.length ? 'rejected' : 'draft';
     const trackSources = await this.source.trackSources?.(sha);
+    const live = await this.prisma.contentVersion.findFirst({
+      where: { status: 'published' },
+      select: { roadmap: true },
+    });
     const version = await this.prisma.contentVersion.create({
       data: {
         id: newId(),
@@ -145,9 +154,11 @@ export class ContentService {
         status,
         syncedBy: actorId,
         ...(trackSources && { trackSources: trackSources as unknown as Prisma.InputJsonValue }),
+        roadmap: roadmapJson(tree),
         summary: {
           counts: counts(tree),
           diff: plan?.diff ?? null,
+          roadmapChanged: plan ? roadmapChanged(tree.roadmap, live?.roadmap) : null,
           issueCount: issues.length,
           issues: issues.slice(0, MAX_STORED_ISSUES),
           solutionsFrom,
@@ -196,7 +207,7 @@ export class ContentService {
           const now = this.clock.now();
           const previous = await tx.contentVersion.findFirst({
             where: { status: 'published' },
-            select: { commitSha: true, trackSources: true },
+            select: { commitSha: true, trackSources: true, roadmap: true },
           });
           await tx.contentVersion.updateMany({
             where: { status: 'published' },
@@ -209,6 +220,7 @@ export class ContentService {
               ? {
                   // keep who published it and the diff of that publish; note the re-apply
                   status: 'published',
+                  roadmap: roadmapJson(tree),
                   summary: {
                     ...(version.summary as object),
                     counts: counts(tree),
@@ -220,10 +232,12 @@ export class ContentService {
                   status: 'published',
                   publishedBy: actorId,
                   publishedAt: now,
+                  roadmap: roadmapJson(tree),
                   summary: {
                     ...(version.summary as object),
                     counts: counts(tree),
                     diff: plan.diff,
+                    roadmapChanged: roadmapChanged(tree.roadmap, previous?.roadmap),
                     solutionsFrom,
                     appliedAt: now.toISOString(),
                   } as unknown as Prisma.InputJsonValue,

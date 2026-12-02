@@ -1,4 +1,10 @@
-import { parseRegistry, REGISTRY_FILE, trackSlugOf, type RegistryEntry } from '@hub/content';
+import {
+  parseRegistry,
+  REGISTRY_FILE,
+  ROADMAP_FILE,
+  trackSlugOf,
+  type RegistryEntry,
+} from '@hub/content';
 import { DomainError } from '../../common/errors';
 import type { ContentSource, TrackSources } from '../../modules/content/ports/content-source';
 import { GithubContentSource } from './github-content.source';
@@ -21,6 +27,9 @@ const CACHED_COMMITS = 5;
  * `tracks.yaml` in the registry repo lists, for each track, its repo and the commit to
  * publish. The files of track `<slug>` come from `tracks/<slug>/…` of that repo at that
  * commit, so the parser sees the same layout as a single content repo.
+ *
+ * The learning map `roadmap.yaml` (§3.11) is the one file read from the registry itself: it
+ * relates tracks of different repos.
  *
  * A content version is still one registry commit (`sourceRepo` = the registry), and
  * `trackSources()` says where each track really came from.
@@ -49,6 +58,7 @@ export class RegistryContentSource implements ContentSource {
   }
 
   async readFile(sha: string, path: string): Promise<string> {
+    if (path === ROADMAP_FILE) return this.registry.readFile(sha, ROADMAP_FILE);
     const entry = await this.entryOf(sha, path);
     return this.openRepo(entry.repo).readFile(entry.commit, path);
   }
@@ -95,7 +105,8 @@ export class RegistryContentSource implements ContentSource {
     }
 
     const bySlug = new Map(entries.map((e) => [e.slug, e]));
-    const files: string[] = [];
+    const registryFiles = await this.registry.listFiles(sha);
+    const files: string[] = registryFiles.includes(ROADMAP_FILE) ? [ROADMAP_FILE] : [];
     for (const e of entries) {
       const paths = (await this.openRepo(e.repo).listFiles(e.commit)).filter((p) =>
         p.startsWith('tracks/'),

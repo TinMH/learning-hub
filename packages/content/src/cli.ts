@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { wantedDownloadFiles } from './downloads';
 import { parseContent } from './parse';
 import { listDirectory, readBlobs, readDirectory } from './read-directory';
+import { OTHER_LANE, ROADMAP_FILE } from './roadmap';
 
 const root = resolve(process.argv[2] ?? '.');
 const files = readDirectory(root);
@@ -36,3 +37,10 @@ if (issues.length) {
 console.log(
   `✓ ${counts.tracks} tracks, ${counts.modules} modules, ${counts.lessons} lessons, ${counts.exercises} exercises — all valid`,
 );
+const map = tree.roadmap;
+if (map) {
+  console.log(
+    `✓ ${ROADMAP_FILE}: ${map.lanes.length} lanes, ${map.nodes.length} nodes, ${map.edges.length} edges` +
+      ` (tracks it does not place are added to lane "${OTHER_LANE}")`,
+  );
+}

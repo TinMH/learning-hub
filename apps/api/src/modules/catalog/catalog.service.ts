@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import type { Roadmap } from '@hub/content';
 import type {
   Paginated,
+  RoadmapView,
   TrackDocPage,
   TrackDocView,
   TrackGlossaryView,
@@ -12,6 +14,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { DomainError } from '../../common/errors';
 import { sourceFor, toTrackDetail, toTrackDoc, toTrackSummary } from './catalog-views';
 import { toTrackGlossary } from './glossary-views';
+import { toRoadmapView } from './roadmap-views';
 
 /** Read side of published content (BACKEND-DESIGN §2 catalog). Writes come from `content`. */
 @Injectable()
@@ -68,6 +71,33 @@ export class CatalogService {
       select: { tags: true },
     });
     return [...new Set(tracks.flatMap((t) => t.tags))].sort((a, b) => a.localeCompare(b));
+  }
+
+  /**
+   * "Bản đồ học" (learning-hub#187): the map of the published content version, filled from
+   * the catalog. Empty when nothing is published or the live version predates the map.
+   */
+  async getRoadmap(): Promise<RoadmapView> {
+    const [live, tracks] = await Promise.all([
+      this.prisma.contentVersion.findFirst({
+        where: { status: 'published' },
+        select: { roadmap: true },
+      }),
+      this.prisma.track.findMany({
+        select: {
+          slug: true,
+          title: true,
+          summary: true,
+          level: true,
+          estHours: true,
+          status: true,
+          modules: {
+            select: { slug: true, title: true, summary: true, position: true, status: true },
+          },
+        },
+      }),
+    ]);
+    return toRoadmapView((live?.roadmap ?? null) as Roadmap | null, tracks);
   }
 
   async getTrack(slug: string) {

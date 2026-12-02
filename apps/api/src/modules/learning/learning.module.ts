@@ -23,6 +23,7 @@ import { LessonService } from './lesson.service';
 import { LessonsController } from './lessons.controller';
 import { MembersController } from './members.controller';
 import { MyEnrollmentsController } from './my-enrollments.controller';
+import { MyRoadmapController, MyRoadmapService } from './my-roadmap.controller';
 import { ProfileService } from './profile.service';
 import { ProgressService } from './progress.service';
 import { StudyReminderJob } from './study-reminders/study-reminder.job';
@@ -39,6 +40,7 @@ import { WeeklyGoalsController } from './weekly-goals.controller';
  * Đợt học (learning-hub#134, cohorts/): cohorts with weekly milestones, kept here because
  * `enrollments.cohort` holds the cohort code and joining is enrolling.
  * learning-hub#136: daily study reminders (study-reminders/), started from main.ts.
+ * learning-hub#187: the member's place on "Bản đồ học" (GET /me/roadmap, roadmap-progress.ts).
  * Also the member profile (/members/:login), which adds user facts from users.
  * Depends on catalog (content), submissions (exercise states) and users. Used by reviews,
  * for the lesson-progress dates behind "inactive mentees" (LessonProgressRepository), and
@@ -49,6 +51,7 @@ import { WeeklyGoalsController } from './weekly-goals.controller';
   controllers: [
     EnrollmentsController,
     MyEnrollmentsController,
+    MyRoadmapController,
     LessonsController,
     MembersController,
     AchievementsController,
@@ -62,6 +65,7 @@ import { WeeklyGoalsController } from './weekly-goals.controller';
     LessonProgressRepository,
     ProgressService,
     EnrollmentService,
+    MyRoadmapService,
     LessonService,
     ProfileService,
     CompletionListener,

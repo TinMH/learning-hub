@@ -77,6 +77,12 @@ export interface ContentVersionSummary {
   counts?: Record<'tracks' | 'modules' | 'lessons' | 'exercises', number>;
   /** null when the content was invalid (nothing to compare) */
   diff?: Record<ContentItemKind, ContentDiffCount> | null;
+  /**
+   * The learning map ("Bản đồ học", roadmap.yaml, learning-hub#187) differs from the live one:
+   * at sync against the version live then, at publish against the one it replaced.
+   * null when the content was invalid; absent on versions synced before #187.
+   */
+  roadmapChanged?: boolean | null;
   issueCount?: number;
   issues?: { path: string; message: string }[];
   /** checker repo commit the reference solutions were read from (null = solutions off) */
