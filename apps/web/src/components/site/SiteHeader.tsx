@@ -2,16 +2,18 @@ import Link from 'next/link';
 import type { Me } from '@hub/shared';
 import { SITE_NAME } from '@/lib/club';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { ButtonLink } from '@/components/ui/Button';
 import { BrandLogo } from './BrandLogo';
 import { NavLink } from './NavLink';
 import { ReviewCount } from './ReviewCount';
+import { ThemeToggle } from './ThemeToggle';
 import { UserMenu } from './UserMenu';
 import { REVIEW_LINK, accountLinksFor, mainLinksFor } from './nav';
 
 /**
  * Top bar (INFORMATION-ARCHITECTURE §1, learning-hub#97), three parts:
  *
- *   [HCMUTE DSC logo → home]  main links (≤ 4)          [🔔] [avatar ▾ account menu]
+ *   [HCMUTE DSC logo → home]  main links (≤ 4)          [theme] [bell] [avatar ▾ account menu]
  *
  * Which links each role gets is decided in nav.ts (guests: "Lộ trình" and "Đăng nhập").
  * Below md the main links move into the account menu, so the bar never wraps or scrolls.
@@ -19,7 +21,7 @@ import { REVIEW_LINK, accountLinksFor, mainLinksFor } from './nav';
 export function SiteHeader({ me }: { me: Me | null }) {
   const mainLinks = mainLinksFor(me);
   return (
-    <header className="surface sticky top-0 z-20 border-x-0 border-t-0 shadow-sm">
+    <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--header-bg)] backdrop-blur-md">
       <nav
         aria-label="Chính"
         className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2.5 text-sm md:gap-6"
@@ -48,7 +50,8 @@ export function SiteHeader({ me }: { me: Me | null }) {
           </ul>
         )}
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
           {me ? (
             <>
               {/* pending accounts have nothing to read yet and the API would refuse them */}
@@ -56,12 +59,9 @@ export function SiteHeader({ me }: { me: Me | null }) {
               <UserMenu me={me} mainLinks={mainLinks} accountLinks={accountLinksFor(me)} />
             </>
           ) : (
-            <Link
-              href="/login"
-              className="press rounded-md bg-brand-600 px-3 py-1.5 font-medium whitespace-nowrap text-white hover:bg-brand-700"
-            >
+            <ButtonLink href="/login" variant="primary" size="sm">
               Đăng nhập
-            </Link>
+            </ButtonLink>
           )}
         </div>
       </nav>
