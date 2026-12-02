@@ -48,7 +48,8 @@ export function toTrackSources(value: unknown): TrackSources | null {
 
 export const CONTENT_SOURCE = Symbol('CONTENT_SOURCE');
 
-const PARSED_FILE = /^tracks\/.+\.(ya?ml|md)$/;
+/** yaml + md of the tracks, and the learning map at the root (CONTENT-SPECIFICATION §3.11) */
+const PARSED_FILE = /^(tracks\/.+\.(ya?ml|md)|roadmap\.yaml)$/;
 
 /** Files read at the same time, so a sync does not open hundreds of requests at once. */
 const PARALLEL_READS = 8;
@@ -69,8 +70,8 @@ async function readAll<T>(
 }
 
 /**
- * Read only what the parser needs, a few files at a time: yaml + md under tracks/ by
- * default, or the files `wanted` matches (solutions in the checker repo).
+ * Read only what the parser needs, a few files at a time: yaml + md under tracks/ and
+ * roadmap.yaml by default, or the files `wanted` matches (solutions in the checker repo).
  */
 export async function loadFileMap(
   source: Pick<ContentSource, 'listFiles' | 'readFile'>,

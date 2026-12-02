@@ -16,6 +16,7 @@ const PUBLIC_ROUTES = [
   'GET /certificates/:code',
   'GET /health/live',
   'GET /health/ready',
+  'GET /roadmap',
   'GET /tracks',
   'GET /tracks/:slug',
   'GET /tracks/:slug/docs/:page',

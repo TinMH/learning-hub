@@ -1,11 +1,13 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { ROADMAP_FILE } from './roadmap';
 
 const MAX_FILE_BYTES = 1024 * 1024;
 const TEXT_FILE = /\.(ya?ml|md)$/i;
 
 /**
- * Read every .yaml/.md file under `<root>/<top>` into a FileMap (paths use `/`, relative to
+ * Read every .yaml/.md file under `<root>/<top>` (and `roadmap.yaml` at the root of a
+ * content folder) into a FileMap (paths use `/`, relative to
  * `root`). Binary assets are skipped: the parser never needs them. `top` is `tracks` for a
  * content repo and `exercises` for the checker repo (solutions, §3.8).
  */
@@ -23,13 +25,16 @@ export function readDirectory(root: string, top = 'tracks'): Map<string, string>
 }
 
 /**
- * Every regular file under `<root>/<top>`, relative to `root` with `/`, like the file list of
+ * Every regular file under `<root>/<top>` (plus a root `roadmap.yaml` when `top` is
+ * `tracks`), relative to `root` with `/`, like the file list of
  * a GitHub commit: hidden files such as `.env.example` are included (a download may name
  * them, §3.1d), `.git` is not, and neither are symlinks (a download must never leave the
  * track).
  */
 export function listDirectory(root: string, top = 'tracks'): string[] {
   const paths: string[] = [];
+  // The learning map sits at the root, next to tracks/ (§3.11).
+  if (top === 'tracks' && existsSync(join(root, ROADMAP_FILE))) paths.push(ROADMAP_FILE);
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       if (entry.name === '.git') continue;

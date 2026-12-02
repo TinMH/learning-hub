@@ -20,6 +20,7 @@ import {
   type TrackDocPage,
 } from './layout';
 import { checkMarkdown, splitFrontMatter } from './markdown';
+import { buildRoadmap, ROADMAP_FILE } from './roadmap';
 import {
   exerciseFileSchema,
   glossaryFileSchema,
@@ -32,6 +33,7 @@ import {
 import type { DownloadBundleFile } from './schemas';
 import type {
   ContentIssue,
+  ContentTree,
   DownloadBundle,
   DownloadFile,
   ExerciseNode,
@@ -101,9 +103,12 @@ export function parseContent(files: FileMap, options: ParseOptions = {}): ParseR
     if (track) tracks.push(track);
   }
 
-  const tree = { tracks };
+  const tree: ContentTree = { tracks, roadmap: null };
   if (options.solutions) attachSolutions(ctx, tree, options.solutions);
   ctx.issues.push(...findCrossFileProblems(files, tree, ctx.issues));
+  const roadmap = buildRoadmap(files.get(ROADMAP_FILE) ?? null, tracks);
+  tree.roadmap = roadmap.roadmap;
+  ctx.issues.push(...roadmap.issues);
   return { tree, issues: unique(ctx.issues) };
 }
 
@@ -133,6 +138,7 @@ function parseTrack(ctx: Context, trackPath: string): TrackNode | null {
     maintainers: data.maintainers,
     license: data.license,
     starterRepo: data.starterRepo ?? null,
+    prerequisites: data.prerequisites,
     setupMd: docs.setup,
     resourcesMd: docs.resources,
     glossary,

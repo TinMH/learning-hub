@@ -156,6 +156,9 @@ model ContentVersion {
   summary      Json      @default("{}")
   /// registry only (ADR-10): { "<track slug>": { "repo": "owner/name", "commitSha": "…" } }
   trackSources Json?     @map("track_sources")
+  /// learning map (CONTENT-SPECIFICATION §3.11, learning-hub#187): { lanes, nodes, edges } resolved
+  /// from roadmap.yaml and the tracks; written on sync and publish, the live map is the published one
+  roadmap      Json?
   syncedBy     String?   @map("synced_by") @db.Uuid
   publishedBy  String?   @map("published_by") @db.Uuid
   publishedAt  DateTime? @map("published_at") @db.Timestamptz
