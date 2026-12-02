@@ -78,7 +78,8 @@ export function CardGrid({
 }
 
 function CardLink({ href, label }: { href: string; label: string }) {
-  const className = 'mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline';
+  const className =
+    'mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline';
   // Internal pages use client-side navigation; other club sites carry the external icon (§7.7).
   return href.startsWith('/') ? (
     <Link href={href} className={className}>
