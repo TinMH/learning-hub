@@ -24,19 +24,20 @@ export function SiteHeader({ me }: { me: Me | null }) {
     <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--header-bg)] backdrop-blur-md">
       <nav
         aria-label="Chính"
-        className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2.5 text-sm md:gap-6"
+        className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 text-sm sm:flex-nowrap md:gap-x-6"
       >
         <Link href="/" className="shrink-0" aria-label={`${SITE_NAME} — trang chủ`}>
           <BrandLogo height={30} />
         </Link>
 
         {mainLinks.length > 0 && (
-          // Signed-in members get these links inside UserMenu below md; guests have no menu (#198).
+          // Signed-in members get these links inside UserMenu below md; guests have no menu (#198),
+          // so below sm their links sit on a second row instead of overflowing 375px with ThemeToggle.
           <ul
             className={
               me
                 ? 'hidden items-center gap-5 md:flex'
-                : 'flex items-center gap-3 text-xs whitespace-nowrap sm:gap-5 sm:text-sm'
+                : 'order-last flex basis-full items-center gap-5 border-t border-[var(--border)]/70 pt-2 text-sm whitespace-nowrap sm:order-none sm:basis-auto sm:border-t-0 sm:pt-0'
             }
           >
             {mainLinks.map((item) => (
