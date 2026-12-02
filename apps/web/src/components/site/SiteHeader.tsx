@@ -51,7 +51,7 @@ export function SiteHeader({ me }: { me: Me | null }) {
         )}
 
         <div className="ml-auto flex items-center gap-2">
-          <ThemeToggle />
+          <ThemeToggle persistToAccount={me?.status === 'active'} theme={me?.theme} />
           {me ? (
             <>
               {/* pending accounts have nothing to read yet and the API would refuse them */}

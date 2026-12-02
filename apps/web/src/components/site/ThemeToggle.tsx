@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { Me, Theme } from '@hub/shared';
 import { Icon } from '@/components/ui/Icon';
+import { sendJson } from '@/lib/client-api';
 
 const STORAGE_KEY = 'hub-theme';
 
@@ -11,26 +13,44 @@ function currentEffectiveTheme(): 'light' | 'dark' {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+function writeLocalTheme(next: 'light' | 'dark' | null) {
+  try {
+    if (next === null) localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, next);
+  } catch {
+    // Private browsing / disabled storage: still switch for this view.
+  }
+}
+
 /**
- * Quick light/dark toggle in the top bar (learning-hub#189). Lets visitors and members
- * switch theme without opening /settings; persists locally so reloads keep the choice.
+ * Quick light/dark toggle in the top bar (learning-hub#189). Guests and pending accounts
+ * persist in localStorage; active members also save via PUT /me/settings so a server-pinned
+ * theme never snaps back on reload.
  */
-export function ThemeToggle() {
-  const [dark, setDark] = useState(false);
+export function ThemeToggle({
+  persistToAccount = false,
+  theme,
+}: {
+  persistToAccount?: boolean;
+  theme?: Theme;
+}) {
+  const [dark, setDark] = useState(theme === 'dark');
 
   useEffect(() => {
     setDark(currentEffectiveTheme() === 'dark');
-  }, []);
+  }, [theme]);
 
-  function toggle() {
+  async function toggle() {
     const next = currentEffectiveTheme() === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Private browsing / disabled storage: still switch for this view.
-    }
     setDark(next === 'dark');
+
+    if (persistToAccount) {
+      const res = await sendJson<Me>('/me/settings', 'PUT', { theme: next });
+      writeLocalTheme(res.ok ? null : next);
+      return;
+    }
+    writeLocalTheme(next);
   }
 
   return (
